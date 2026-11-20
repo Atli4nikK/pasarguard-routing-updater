@@ -447,8 +447,18 @@ def decide_stamp(state, geo_hash, tpl_hash, now):
     return new["last_updated"], new
 
 
+# Поля профиля DoDo (dodoproxy.app/docs, «Роутинг»): autorouting отвергает файл с любыми другими.
+DODO_FIELDS = ("Name", "GlobalProxy", "DomainStrategy", "DirectSites", "DirectIp", "ProxySites",
+               "ProxyIp", "BlockSites", "BlockIp", "LastUpdated", "Geoipurl", "Geositeurl")
+
+
+def dodo_profile(template):
+    """Профиль для DoDoApp: тот же шаблон, но только поля формата DoDo (без DNS/RouteOrder и т.п.)."""
+    return {k: template[k] for k in DODO_FIELDS if k in template}
+
+
 def encode_profile(profile):
-    raw = json.dumps(profile, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    raw =json.dumps(profile, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return base64.b64encode(raw).decode("ascii")
 
 
@@ -622,6 +632,8 @@ def run(cfg, apply=True, log=print, now=None):
                     _atomic_write(path + ext, line)
     _atomic_write(os.path.join(cfg.output_dir, "routing.json"),
                   json.dumps(template, ensure_ascii=False, indent=2))
+    _atomic_write(os.path.join(cfg.output_dir, "dodo.json"),
+                  json.dumps(dodo_profile(template), ensure_ascii=False, indent=2))
 
     if changed:
         backup(cfg, sub)
