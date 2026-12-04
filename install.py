@@ -104,6 +104,15 @@ def docker_install(values, template):
         cid = subprocess.check_output(compose('ps', '-a', '-q', 'scheduler'), text=True).strip()
         if cid:
             image = subprocess.check_output(['docker', 'inspect', '--format', '{{.Image}}', cid], text=True).strip()
+        else:
+            # compose down удаляет контейнер, но прежний локальный образ остаётся.
+            try:
+                image = subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{.Id}}',
+                                                  'pasarguard-routing-updater:local'],
+                                                 text=True, stderr=subprocess.DEVNULL).strip()
+            except subprocess.CalledProcessError:
+                image = ''
+        if image:
             tag = 'pasarguard-routing-updater-rollback:'+str(time.time_ns())
             subprocess.run(['docker', 'tag', image, tag], check=True)
             (saved/'image-before.txt').write_text(tag+'\n')
