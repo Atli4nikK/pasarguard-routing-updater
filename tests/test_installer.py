@@ -53,6 +53,21 @@ class InstallerTests(unittest.TestCase):
                 installer.docker_install({'PASARGUARD_URL': 'http://127.0.0.1:8000'}, None)
             run.assert_not_called()
 
+    def test_update_keeps_previous_image_after_compose_down(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)/'target'
+            target.mkdir()
+            (target/'compose.yaml').write_text('services: {}', encoding='utf-8')
+            # Пустой ps после down; образ всё ещё доступен по локальному тегу.
+            with patch.object(installer, 'TARGET', target), patch.object(installer, 'BACKUPS', Path(directory)/'backups'), \
+                 patch.object(installer.subprocess, 'check_output', side_effect=['', 'sha256:previous']), \
+                 patch.object(installer.subprocess, 'run') as run, patch.object(installer, 'write_config'), \
+                 patch.object(installer.os, 'chown', create=True):
+                installer.docker_install({'PASARGUARD_URL': 'https://panel.example.com'}, None)
+            image_backup = list((Path(directory)/'backups').glob('*/image-before.txt'))
+            self.assertEqual(len(image_backup), 1)
+            self.assertTrue(any(call.args[0][:3] == ['docker', 'tag', 'sha256:previous'] for call in run.call_args_list))
+
     @unittest.skipUnless(os.name == 'posix', 'Linux root API')
     def test_noninteractive_does_not_enable_writes_implicitly(self):
         with tempfile.TemporaryDirectory() as directory:
