@@ -57,6 +57,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 import urllib.error
 import urllib.parse
@@ -80,6 +81,15 @@ CLIENTS = {
         "pattern": "^([Ii][Nn][Cc][Yy])",
         "autorouting": True,
         "create": True,
+    },
+    # Правило под FixErrorVPN владелец создаёт сам (нужен свой target под ядро), мы только
+    # обновляем найденное.
+    "fixerrorvpn": {
+        "scheme": "fixerrorvpn",
+        "sample_ua": "Xray-core/25.10.15 FixErrorVPN/1.0 (Windows)",
+        "pattern": None,
+        "autorouting": True,
+        "create": False,
     },
 }
 # User-Agent, который не похож ни на один клиент: правило, совпавшее с ним, — catch-all.
@@ -112,7 +122,11 @@ def load_env_file(path):
             key, value = line.split("=", 1)
             value = value.strip()
             if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-                value = value[1:-1]
+                # Тот же формат экранирования, что пишет мастер для EnvironmentFile.
+                parts = shlex.split(value, comments=False)
+                if len(parts) != 1:
+                    raise ValueError("неверные кавычки в env")
+                value = parts[0]
             os.environ.setdefault(key.strip(), value)
 
 
@@ -438,8 +452,18 @@ def decide_stamp(state, geo_hash, tpl_hash, now):
     return new["last_updated"], new
 
 
+# Поля профиля DoDo (dodoproxy.app/docs, «Роутинг»): autorouting отвергает файл с любыми другими.
+DODO_FIELDS = ("Name", "GlobalProxy", "DomainStrategy", "DirectSites", "DirectIp", "ProxySites",
+               "ProxyIp", "BlockSites", "BlockIp", "LastUpdated", "Geoipurl", "Geositeurl")
+
+
+def dodo_profile(template):
+    """Профиль для DoDoApp: тот же шаблон, но только поля формата DoDo (без DNS/RouteOrder и т.п.)."""
+    return {k: template[k] for k in DODO_FIELDS if k in template}
+
+
 def encode_profile(profile):
-    raw = json.dumps(profile, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    raw =json.dumps(profile, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return base64.b64encode(raw).decode("ascii")
 
 
@@ -613,6 +637,8 @@ def run(cfg, apply=True, log=print, now=None):
                     _atomic_write(path + ext, line)
     _atomic_write(os.path.join(cfg.output_dir, "routing.json"),
                   json.dumps(template, ensure_ascii=False, indent=2))
+    _atomic_write(os.path.join(cfg.output_dir, "dodo.json"),
+                  json.dumps(dodo_profile(template), ensure_ascii=False, indent=2))
 
     if changed:
         backup(cfg, sub)

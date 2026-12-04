@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+/routing-updater.env
+/template.json
+/data/
+/backups/
