@@ -60,7 +60,11 @@ Persistent=true
 WantedBy=timers.target
 EOF
   systemctl daemon-reload
-  systemctl enable --now "$NAME.timer"
+  if [[ "${RU_ENABLE_TIMER:-true}" == true ]]; then
+    systemctl enable --now "$NAME.timer"
+  else
+    systemctl disable "$NAME.timer"
+  fi
   echo "готово. Первый запуск вручную: systemctl start $NAME.service; journalctl -u $NAME -n 50"
 }
 

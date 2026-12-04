@@ -57,6 +57,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 import urllib.error
 import urllib.parse
@@ -121,7 +122,11 @@ def load_env_file(path):
             key, value = line.split("=", 1)
             value = value.strip()
             if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-                value = value[1:-1]
+                # Тот же формат экранирования, что пишет мастер для EnvironmentFile.
+                parts = shlex.split(value, comments=False)
+                if len(parts) != 1:
+                    raise ValueError("неверные кавычки в env")
+                value = parts[0]
             os.environ.setdefault(key.strip(), value)
 
 

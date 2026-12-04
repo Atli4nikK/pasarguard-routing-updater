@@ -1,0 +1,39 @@
+x-common: &common
+  image: pasarguard-routing-updater:local
+  build: .
+  volumes:
+    - type: bind
+      source: ./routing-updater.env
+      target: /run/secrets/routing-updater.env
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ./template.json
+      target: /config/template.json
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ./data
+      target: /data
+      bind:
+        create_host_path: false
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m
+  cap_drop: [ALL]
+  cap_add: [SETUID, SETGID]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 60s
+
+services:
+  updater:
+    <<: *common
+    command: [check]
+    restart: "no"
+  scheduler:
+    <<: *common
+    profiles: [enabled]
+    command: [schedule]
+    restart: unless-stopped
