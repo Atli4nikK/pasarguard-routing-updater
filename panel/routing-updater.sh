@@ -26,6 +26,8 @@ bad()  { echo "FAIL  $*"; fail=1; }
 install_() {
   [[ $EUID -eq 0 ]] || { echo "нужен root"; exit 1; }
   install -m 0755 "$HERE/routing_updater.py" "$BIN"
+  install -d -m 0755 "/usr/local/share/doc/$NAME"
+  install -m 0644 "$HERE/../LICENSE" "$HERE/../NOTICE" "/usr/local/share/doc/$NAME/"
   install -d -m 0750 "$CONF_DIR"
   if [[ ! -f "$ENV_FILE" ]]; then
     install -m 0600 "$HERE/routing-updater.env.example" "$ENV_FILE"
