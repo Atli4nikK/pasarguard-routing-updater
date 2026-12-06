@@ -1,5 +1,10 @@
 # routing-updater для PasarGuard
 
+Модуль в целом — **AGPL-3.0-only**, см. `LICENSE`.
+Авторство и MIT-уведомление исходного проекта сохранены в
+`NOTICE`; MIT-условия относятся к заимствованным частям. Прежние MIT-версии сохраняют
+прежние разрешения.
+
 Свежий routing-профиль и geo-базы (`geosite.dat`, `geoip.dat`) для клиентов **Happ**,
 **INCY** и **FixErrorVPN** на официальной PasarGuard, без патчей панели. Порт идеи
 [remnawave-routing-updater](https://github.com/3APA3A-3AHO3A/remnawave-routing-updater)

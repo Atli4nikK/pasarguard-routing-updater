@@ -118,7 +118,7 @@ def docker_install(values, template):
             (saved/'image-before.txt').write_text(tag+'\n')
     # Nginx должен проходить к data; сами секреты остаются 0600.
     TARGET.mkdir(mode=0o755, parents=True, exist_ok=True)
-    for name in ['Dockerfile', 'compose.yaml', '.dockerignore', 'LICENSE', 'README.md']:
+    for name in ['Dockerfile', 'compose.yaml', '.dockerignore', 'LICENSE', 'NOTICE', 'README.md']:
         shutil.copyfile(ROOT/name, TARGET/name)
     shutil.copytree(ROOT/'panel', TARGET/'panel', dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
     data = TARGET/'data'
@@ -166,7 +166,7 @@ def main(argv=None):
     if args.check_source:
         for path in [ROOT/'install.py', *list((ROOT/'panel').glob('*.py'))]:
             compile(path.read_text(encoding='utf-8'), str(path), 'exec')
-        for name in ['Dockerfile', 'compose.yaml', '.dockerignore', 'panel/template.json', 'LICENSE']:
+        for name in ['Dockerfile', 'compose.yaml', '.dockerignore', 'panel/template.json', 'LICENSE', 'NOTICE']:
             if not (ROOT/name).is_file():
                 raise ValueError('Отсутствует файл модуля')
         subprocess.run(['bash', '-n', str(ROOT/'panel/routing-updater.sh')], check=True)

@@ -16,7 +16,7 @@ with urllib.request.urlopen(url, timeout=60) as response:
 if len(data) > 8 * 1024 * 1024:
     raise SystemExit('Архив слишком большой')
 archive = zipfile.ZipFile(io.BytesIO(data))
-for name in ['install.py', 'Dockerfile', 'compose.yaml', '.dockerignore', 'LICENSE', 'README.md',
+for name in ['install.py', 'Dockerfile', 'compose.yaml', '.dockerignore', 'LICENSE', 'NOTICE', 'README.md',
              'panel/routing_updater.py', 'panel/container_runner.py', 'panel/routing-updater.sh',
              'panel/routing-updater.env.example', 'panel/template.json']:
     path = pathlib.Path(sys.argv[1])/name
